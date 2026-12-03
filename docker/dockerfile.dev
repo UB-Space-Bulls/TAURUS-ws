@@ -64,6 +64,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # -----------------------------------------------------------------------------
+# Detection message types consumed by rover_autonomy's mission logic:
+# apriltag_msgs (ArUco/AprilTag detector output) and vision_msgs (YOLO output).
+# -----------------------------------------------------------------------------
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ros-jazzy-apriltag-msgs \
+    ros-jazzy-vision-msgs \
+    && rm -rf /var/lib/apt/lists/*
+
+# -----------------------------------------------------------------------------
 # Workspace
 # -----------------------------------------------------------------------------
 ENV ROS_WS=/workspaces/rover_ws

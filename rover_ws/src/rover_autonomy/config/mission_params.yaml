@@ -1,0 +1,47 @@
+# Mission logic parameters (rover_autonomy/mission_node.py).
+# Defaults sized for the Gazebo Harmonic rover with real Nav2. The mock
+# scenarios in mission_sim.launch.py shorten some of these so demos run fast.
+# Every value can also be changed at runtime: ros2 param set /mission_logic <name> <value>
+mission_logic:
+  ros__parameters:
+    # Frames / interfaces
+    goal_frame: odom                  # frame for destinations with no frame_id. The Sprint 1 Nav2
+                                      # setup plans in odom; switch to map once SLAM provides it.
+    nav_action: navigate_to_pose
+    approach_action: approach_target
+    aruco_topic: /detections          # apriltag_msgs/AprilTagDetectionArray (zed_aruco_detector)
+    aruco_family: ""                  # e.g. "4x4_50" to ignore other families; "" = any
+    object_topic: /yolo/detections    # vision_msgs/Detection2DArray (zed_yolo_node)
+
+    # Time limits (s). Hitting one fails the mission with TIMEOUT
+    # (or TARGET_NOT_FOUND / TARGET_LOST for the search).
+    mission_timeout: 300.0            # whole mission; a request's timeout_sec overrides it
+    navigate_timeout: 120.0           # per attempt at driving to the destination
+    search_timeout: 120.0             # per visit to SEARCH
+    approach_timeout: 90.0
+    verify_timeout: 5.0
+
+    # Bounded retries
+    nav_max_retries: 2                # extra tries after Nav2 fails to reach the destination
+    max_reacquire_attempts: 2         # back-to-SEARCH tries after target lost / approach failed /
+                                      # verification failed
+
+    # Detections
+    detection_max_age: 1.0            # s; older sightings are stale and ignored
+    target_lost_timeout: 3.0          # s without a fresh sighting during APPROACH = target lost
+    min_confidence: 0.5               # YOLO score threshold
+    verify_min_detections: 3          # fresh sightings needed after stopping to call it COMPLETE
+
+    # Search pattern when the target isn't in view at the destination
+    search_dwell: 3.0                 # s to look around at each search pose
+    search_spin_steps: 4              # headings to face at the destination (4 = every 90 deg)
+    search_radius: 2.0                # m; ring of search points around the destination
+    search_ring_points: 4             # 0 = only turn in place
+
+    # Approach / arrival
+    stop_distance: 0.5                # m in front of the target, sent to the approach server
+    arrival_tolerance: 0.5            # approach "success" further than stop_distance + this = not arrived
+
+    tick_rate: 10.0                   # Hz the state machine checks its time limits
+    server_wait_timeout: 5.0          # s to wait for Nav2/approach servers when a mission starts
+    handover_timeout: 6.0             # s a new drive goal waits for a cancelled one to stop

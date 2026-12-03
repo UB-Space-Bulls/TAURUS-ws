@@ -1,0 +1,24 @@
+# Mission request: drive to a local destination, search there for the
+# requested target, approach it, and verify arrival with a fresh observation.
+# Served by rover_autonomy's mission_logic node.
+
+string TARGET_ARUCO="aruco"
+string TARGET_OBJECT="object"
+
+# ---------------- Goal ----------------
+string target_type                       # TARGET_ARUCO or TARGET_OBJECT
+int32 target_id                          # ArUco marker ID (TARGET_ARUCO only)
+string target_label                      # YOLO class name, e.g. "bottle" (TARGET_OBJECT only)
+geometry_msgs/PoseStamped destination    # where to go and search, in local sim coordinates.
+                                         # Empty frame_id = the node's goal_frame parameter.
+float32 timeout_sec                      # whole-mission time limit; 0 = the node's mission_timeout
+---
+# ---------------- Result ----------------
+bool success
+string final_state                       # COMPLETE, FAILED or CANCELLED
+string failure_reason                    # MissionState.REASON_*, empty on success
+string message                           # human-readable explanation
+float32 elapsed_sec
+---
+# ---------------- Feedback ----------------
+rover_interfaces/MissionState state

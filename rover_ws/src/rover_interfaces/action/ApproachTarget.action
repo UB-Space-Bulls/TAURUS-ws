@@ -1,0 +1,21 @@
+# Approach a detected target and stop a set distance in front of it, facing it.
+#
+# This is the contract between mission logic (A2, the client) and the
+# target-approach node (A3 / nav2tag, the server). The server finds the target
+# itself (e.g. from TF or detections), ignores wrong IDs, and reports how it
+# ended. Mission logic still checks for a fresh observation afterwards, so a
+# successful approach alone is not mission success.
+
+# ---------------- Goal ----------------
+string target_type          # "aruco" or "object" (see RunMission.TARGET_*)
+int32 target_id             # ArUco marker ID
+string target_label         # YOLO class name
+float32 stop_distance       # metres to stop short of the target; 0 = server default
+---
+# ---------------- Result ----------------
+bool success
+float32 final_distance      # metres from rover to target when it stopped; -1 if unknown
+string message
+---
+# ---------------- Feedback ----------------
+float32 distance_remaining  # metres left to the approach goal; -1 if unknown
