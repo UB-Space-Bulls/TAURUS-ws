@@ -30,6 +30,7 @@
   <exec_depend>terrain_geometry</exec_depend>
   <exec_depend>rover_description</exec_depend>
   <exec_depend>fast_lio</exec_depend>
+  <exec_depend>rover_localization</exec_depend>
   <exec_depend>rover_swerve_controller</exec_depend>
   <exec_depend>lidar_terrain_description</exec_depend>
   <exec_depend>pointcloud_to_laserscan</exec_depend>

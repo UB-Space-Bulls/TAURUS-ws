@@ -3,6 +3,7 @@
   <xacro:arg name="terrain_lidar" default="false"/>
   <xacro:arg name="odometry_dimensions" default="2"/>
   <xacro:arg name="imu" default="false"/>
+  <xacro:arg name="gnss" default="false"/>
   <xacro:arg name="terrain_lidar_height" default="1.0"/>
   <xacro:arg name="terrain_lidar_horizontal_samples" default="720"/>
   <xacro:arg name="terrain_lidar_vertical_samples" default="64"/>
@@ -486,6 +487,25 @@
       <sensor name="navigation_imu" type="imu">
         <topic>/rover/imu</topic><gz_frame_id>base_link</gz_frame_id>
         <always_on>true</always_on><update_rate>200</update_rate>
+      </sensor>
+    </gazebo>
+  </xacro:if>
+
+  <!-- Simulation antenna at base_link; replace with a measured mount on hardware. -->
+  <xacro:if value="$(arg gnss)">
+    <joint name="gnss_joint" type="fixed">
+      <parent link="base_link"/><child link="gnss_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+    <link name="gnss_link"/>
+    <gazebo reference="gnss_link">
+      <sensor name="navigation_gnss" type="navsat">
+        <topic>/gnss/fix</topic><gz_frame_id>gnss_link</gz_frame_id>
+        <always_on>true</always_on><update_rate>1</update_rate>
+        <navsat><position_sensing>
+          <horizontal><noise type="gaussian"><mean>0</mean><stddev>1</stddev></noise></horizontal>
+          <vertical><noise type="gaussian"><mean>0</mean><stddev>2</stddev></noise></vertical>
+        </position_sensing></navsat>
       </sensor>
     </gazebo>
   </xacro:if>

@@ -28,6 +28,7 @@ def generate_launch_description():
             Command(["xacro ", xacro_file, ' terrain_lidar:=', LaunchConfiguration('terrain_lidar'),
                      ' odometry_dimensions:=', LaunchConfiguration('odometry_dimensions'),
                      ' imu:=', LaunchConfiguration('imu'),
+                     ' gnss:=', LaunchConfiguration('gnss'),
                      ' terrain_lidar_height:=', LaunchConfiguration('terrain_lidar_height'),
                      ' terrain_lidar_horizontal_samples:=', LaunchConfiguration('terrain_lidar_horizontal_samples'),
                      ' terrain_lidar_vertical_samples:=', LaunchConfiguration('terrain_lidar_vertical_samples')]),
@@ -104,6 +105,12 @@ def generate_launch_description():
         arguments=['/rover/imu@sensor_msgs/msg/Imu[gz.msgs.IMU'],
         parameters=[{'use_sim_time': True}], output='screen')
 
+    gnss_bridge = Node(
+        package='ros_gz_bridge', executable='parameter_bridge',
+        condition=IfCondition(LaunchConfiguration('gnss')),
+        arguments=['/gnss/fix@sensor_msgs/msg/NavSatFix[gz.msgs.NavSat'],
+        parameters=[{'use_sim_time': True}], output='screen')
+
     # /controller_manager doesn't exist until gz_ros2_control's plugin
     # finishes initializing *inside Gazebo*, which only happens once
     # spawn_robot has actually inserted the model into the running sim --
@@ -173,6 +180,7 @@ def generate_launch_description():
             DeclareLaunchArgument('terrain_lidar_horizontal_samples', default_value='720'),
             DeclareLaunchArgument('terrain_lidar_vertical_samples', default_value='64'),
             DeclareLaunchArgument('imu', default_value='false', choices=['true', 'false']),
+            DeclareLaunchArgument('gnss', default_value='false', choices=['true', 'false']),
             DeclareLaunchArgument('estimate_odometry', default_value='false', choices=['true', 'false']),
             DeclareLaunchArgument('odometry_dimensions', default_value='2', choices=['2', '3']),
             DeclareLaunchArgument('spawn_x', default_value='0.0'),
@@ -184,6 +192,7 @@ def generate_launch_description():
             gz_bridge,
             truth_tf_bridge,
             imu_bridge,
+            gnss_bridge,
             cloud_bridge,
             delay_joint_state_broadcaster_after_spawn,
             delay_module_controllers_after_joint_state_broadcaster,
